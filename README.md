@@ -1,120 +1,132 @@
-# RoboVAI RBAC (`robovai-rbac`)
+# `robovai-rbac`
 
 <div align="center">
 
+[![CI](https://github.com/m0shaban/robovai-rbac/actions/workflows/ci.yml/badge.svg)](https://github.com/m0shaban/robovai-rbac/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/robovai-rbac.svg?style=flat-square&color=blue)](https://pypi.org/project/robovai-rbac/)
 [![Python Versions](https://img.shields.io/pypi/pyversions/robovai-rbac.svg?style=flat-square)](https://pypi.org/project/robovai-rbac/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg?style=flat-square)](https://github.com/astral-sh/ruff)
-[![Type Checked: mypy](https://img.shields.io/badge/type%20checked-mypy-blue.svg?style=flat-square)](https://mypy-lang.org/)
-[![Nesronix Ecosystem](https://img.shields.io/badge/Nesronix-Ecosystem-blueviolet.svg?style=flat-square)](https://nesronix.org)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
+[![Typed](https://img.shields.io/badge/typing-mypy%20strict-blue.svg?style=flat-square)](https://mypy-lang.org/)
 
-**Enterprise Dynamic Role-Based Access Control (RBAC) & Authorization Middleware for Python APIs**
+**Multi-Tenant Role-Based Access Control (RBAC), Hierarchical Permissions & JWT Authorization for Python APIs.**
 
-[Nesronix Community](https://nesronix.org) • [PyPI Package](https://pypi.org/project/robovai-rbac/) • [Author Portfolio](https://msalatmani.org)
+Lightweight (`pyjwt`-only core), sync + async ready — built for multi-tenant AI backends (`Valence`) and air-gapped document portals (`GSD-AI`).
 
 </div>
 
 ---
 
-## ⚡ Overview & Value Proposition
+## Key Capabilities
 
-`robovai-rbac` is a production-ready, enterprise-grade Python library developed as part of the **Nesronix & RoboVAI** open-source AI infrastructure ecosystem.
-
-Built with strict performance benchmarks, comprehensive type safety (`py.typed`), and zero unnecessary runtime dependencies, `robovai-rbac` enables developers to build scalable, resilient AI and backend applications with minimal boilerplate.
-
-```
-┌────────────────────────────────────────────────────────┐
-│               Application Layer (FastAPI / Streamlit / CLI) │
-└───────────────────────────┬────────────────────────────┘
-                            │
-              ▼───────────────────────────▼
-              │      RoboVAI RBAC      │
-              │  (Async-Ready • Type-Safe • Modular Core)│
-              ▲───────────────────────────▲
-                            │
-┌───────────────────────────┴────────────────────────────┐
-│      Production Infrastructure (Cloud / Docker / Edge)  │
-└────────────────────────────────────────────────────────┘
-```
+- **Cycle-Safe Role Hierarchy:** Define role inheritance (`add_role("admin", [...], inherits=["editor"])`) with automatic circular dependency detection (`RoleCycleError`) and instant runtime `revoke_permission()`.
+- **Segment Wildcard Matching:** Supports exact permissions (`docs:read`), global superuser (`*`), trailing prefix wildcards (`docs:*`), and positional segment wildcards (`rfq:*:read`).
+- **Hardened JWT Lifecycle:** Enforces RFC 7518 minimum HMAC key length (`>=32` bytes for HS256), forbids `alg="none"`, handles `exp`/`iss`/`aud`, supports `Bearer ` prefix, and provides in-memory `jti` token revocation (`revoke_token`).
+- **Multi-Tenant Isolation:** Blocks cross-tenant access (`TenantMismatchError`) even for tenant admins unless `allow_cross_tenant_superuser=True` is explicitly passed.
+- **Real Sync & Async Enforcement:** `@require_permission` works on both `def` and `async def` functions, plus an optional FastAPI dependency (`fastapi_require_permission`).
+- **Structured Audit Hook:** Emits an immutable `AuditEvent` on every allow/deny decision for compliance logging.
 
 ---
 
-## 🚀 Key Features
-
-- **Dynamic Role & Permission Matrix**: Add, modify, and revoke granular permissions at runtime without restarts.
-- **Stateless JWT Integration**: Embeds cryptographically signed permissions or roles directly in JWT payloads.
-- **Framework Agnostic Decorators**: Seamlessly works with FastAPI, Flask, Django, Litestar, and vanilla Python functions.
-- **Hierarchical Role Inheritance & Wildcards**: Support for `*` root access and granular action checking.
-- **Fast & Lightweight**: Zero database queries required for token permission verification.
-
----
-
-## 📦 Installation
-
-Install the package directly from **PyPI**:
+## Installation
 
 ```bash
-# Using pip
 pip install robovai-rbac
 
-# Using uv (High speed package manager)
-uv add robovai-rbac
+# Optional FastAPI dependency helper
+pip install "robovai-rbac[fastapi]"
 
-# Using poetry
-poetry add robovai-rbac
+# Or with uv
+uv add robovai-rbac
 ```
 
 ---
 
-## 💡 Quickstart
+## Quickstart
 
 ```python
-from robovai_rbac import RBACManager
+import secrets
+from robovai_rbac import RBACManager, require_permission
 
-rbac = RBACManager(secret_key="my-super-secret-key")
+rbac = RBACManager(
+    secret_key=secrets.token_hex(32),  # Load from env/secrets manager in production
+    issuer="gsd-ai-auth",
+    audience="valence-api",
+)
 
-# 1. Define roles and permissions
-rbac.add_role("admin", ["users:read", "users:write", "analytics:view"])
-rbac.add_role("viewer", ["users:read"])
+rbac.add_role("viewer", ["docs:read", "rfq:*:read"])
+rbac.add_role("editor", ["docs:write"], inherits=["viewer"])
+rbac.add_role("admin", ["docs:*", "rfq:*"], inherits=["editor"])
 
-# 2. Check permission for a role
-has_write = rbac.check_permission("admin", "users:write")
-print(f"Admin has write access: {has_write}")  # True
+@require_permission("docs:delete", rbac, tenant_arg="tenant_id")
+def delete_contract(doc_id: str, tenant_id: str, token: str) -> str:
+    return f"Deleted {doc_id} for {tenant_id}"
 
-# Wildcard support
-rbac.add_role("superuser", ["*"])
-print(rbac.check_permission("superuser", "any:custom:action"))  # True
+token = rbac.create_token("mohamed", ["admin"], tenant_id="cairo-industrial")
+print(delete_contract("rfq-2026.pdf", tenant_id="cairo-industrial", token=token))
+```
+
+### Run the Full Multi-Tenant & Audit Demo
+
+```bash
+python examples/quickstart_rbac.py
+```
+
+### FastAPI Integration
+
+```python
+from fastapi import Depends, FastAPI
+from robovai_rbac import Principal, RBACManager, fastapi_require_permission
+
+app = FastAPI()
+rbac = RBACManager(secret_key="your-32+-byte-production-secret-key")
+rbac.add_role("analyst", ["rfq:*:read"])
+
+@app.get("/rfq/{quote_id}")
+def get_quote(
+    quote_id: str,
+    principal: Principal = Depends(fastapi_require_permission("rfq:pricing:read", rbac)),
+) -> dict[str, str]:
+    return {"quote_id": quote_id, "user": principal.sub}
 ```
 
 ---
 
-## 🛠️ Enterprise Architecture & Verification
+## Reproducible Micro-Benchmark
 
-All packages in the Nesronix ecosystem adhere to strict software quality assurance guidelines:
+Measured locally on Python 3.12.10, Windows 11, `PyJWT 2.15.1` (`python benchmarks/run_benchmark.py`):
 
-- **100% Type-Checked:** Complete PEP 561 compliance with `py.typed` embedded.
-- **Automated CI/CD:** Cross-platform multi-Python matrix testing (Python 3.8 through 3.13) via GitHub Actions.
-- **Modern Packaging:** Full PEP 517 / PEP 621 compliance (`pyproject.toml`).
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please read our [CONTRIBUTING.md](CONTRIBUTING.md) guide and submit pull requests to the main repository.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Run the Test Suite (`pytest`)
-4. Commit your Changes (`git commit -m 'feat: Add some AmazingFeature'`)
-5. Push to the Branch (`git push origin feature/AmazingFeature`)
-6. Open a Pull Request
+| Operation | Avg Latency (µs/op) | Throughput (ops/sec) |
+|---|---:|---:|
+| Role permission check (3-level inheritance + wildcard) | 6.62 µs | 151,085 |
+| Principal authorize (multi-tenant + wildcard) | 5.11 µs | 195,754 |
+| Full JWT authenticate + multi-tenant authorize (HS256) | 114.19 µs | 8,757 |
 
 ---
 
-## 📄 License & Authors
+## Security Notes
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information.
+- **Secret management:** Never hardcode signing keys in source control; inject `secret_key` from environment variables or a vault.
+- **Distributed revocation:** `revoke_token(jti)` stores revoked JTIs in process memory. For multi-worker horizontal scaling, pair it with Redis or short-lived access tokens (`expires_in=900`).
 
-- **Author & Architect:** [Mohamed Shaban (محمد شعبان العتماني)](https://github.com/m0shaban) — *Applied AI Engineer* ([msalatmani.org](https://msalatmani.org))
-- **Community:** [Nesronix Community](https://nesronix.org) • [GitHub @Nesronix](https://github.com/Nesronix)
+---
+
+## Development & Verification
+
+```bash
+git clone https://github.com/m0shaban/robovai-rbac.git
+cd robovai-rbac
+pip install -e ".[dev]"
+
+pytest -v
+ruff check src tests examples benchmarks
+mypy src
+```
+
+---
+
+## License & Author
+
+Distributed under the **MIT License**. See [LICENSE](LICENSE).
+
+- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Applied AI & Solutions Engineer ([msalatmani.org](https://msalatmani.org))

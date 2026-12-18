@@ -1,10 +1,34 @@
-"""
-robovai-rbac: Enterprise Dynamic Role-Based Access Control (RBAC) & Auth Middleware.
-Author: Mohamed Shaban (msalatmani@gmail.com)
-"""
+"""robovai-rbac: Multi-Tenant Role-Based Access Control (RBAC) & JWT Authorization for Python."""
 
-from .rbac import RBACManager, require_permission
+from .decorators import fastapi_require_permission, require_permission
+from .exceptions import (
+    InvalidTokenError,
+    PermissionDeniedError,
+    RBACError,
+    RoleCycleError,
+    TenantMismatchError,
+    TokenExpiredError,
+    TokenRevokedError,
+    WeakSecretError,
+)
+from .models import AuditEvent, Principal
+from .rbac import RBACManager, permission_matches
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __author__ = "Mohamed Shaban"
-__all__ = ["RBACManager", "require_permission"]
+__all__ = [
+    "AuditEvent",
+    "InvalidTokenError",
+    "PermissionDeniedError",
+    "Principal",
+    "RBACError",
+    "RBACManager",
+    "RoleCycleError",
+    "TenantMismatchError",
+    "TokenExpiredError",
+    "TokenRevokedError",
+    "WeakSecretError",
+    "fastapi_require_permission",
+    "permission_matches",
+    "require_permission",
+]

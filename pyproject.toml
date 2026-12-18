@@ -1,55 +1,63 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "robovai-rbac"
-version = "0.1.0"
-description = "Enterprise Dynamic Role-Based Access Control (RBAC) & Authorization Middleware for Python APIs"
+version = "0.2.0"
+description = "Multi-Tenant Role-Based Access Control (RBAC), Hierarchical Permissions & JWT Authorization for Python APIs"
 readme = "README.md"
-requires-python = ">=3.8"
-license = { text = "MIT" }
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    { name = "Mohamed Shaban (محمد شعبان العتماني)", email = "msalatmani@gmail.com" }
-]
-maintainers = [
-    { name = "Nesronix Community", email = "dev@nesronix.org" }
+    { name = "Mohamed Shaban", email = "msalatmani@gmail.com" },
 ]
 keywords = [
-    "ai", "python", "nesronix", "robovai", "enterprise", "machine-learning",
-    "robovai rbac"
+    "rbac",
+    "jwt",
+    "authorization",
+    "security",
+    "multi-tenant",
+    "fastapi",
+    "access-control",
+    "python",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
     "Topic :: Software Development :: Libraries :: Python Modules",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Operating System :: OS Independent",
-    "Typing :: Typed"
+    "Typing :: Typed",
 ]
 dependencies = [
-    "pyjwt>=2.8.0"
+    "pyjwt>=2.8.0",
 ]
 
 [project.optional-dependencies]
+fastapi = [
+    "fastapi>=0.100.0",
+]
 dev = [
-    "pytest>=7.0.0", "ruff>=0.1.0", "mypy>=1.0.0"
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.10.0",
+    "build>=1.2.0",
 ]
 
 [project.urls]
-"Homepage" = "https://nesronix.org"
-"Documentation" = "https://github.com/Nesronix/robovai-rbac#readme"
-"Source" = "https://github.com/Nesronix/robovai-rbac"
-"Tracker" = "https://github.com/Nesronix/robovai-rbac/issues"
+Homepage = "https://github.com/m0shaban/robovai-rbac"
+Documentation = "https://github.com/m0shaban/robovai-rbac#readme"
+Repository = "https://github.com/m0shaban/robovai-rbac"
+Issues = "https://github.com/m0shaban/robovai-rbac/issues"
 "Author Portfolio" = "https://msalatmani.org"
 
 [tool.setuptools.packages.find]
@@ -59,18 +67,24 @@ where = ["src"]
 "*" = ["py.typed"]
 
 [tool.pytest.ini_options]
-minversion = "7.0"
+minversion = "8.0"
 addopts = "-ra -q"
-testpaths = [
-    "tests",
-]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py38"
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.8"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = false
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["fastapi"]
+ignore_missing_imports = true
