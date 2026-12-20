@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robovai-rbac"
-version = "0.2.0"
+version = "0.3.0"
 description = "Multi-Tenant Role-Based Access Control (RBAC), Hierarchical Permissions & JWT Authorization for Python APIs"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,6 +21,8 @@ keywords = [
     "multi-tenant",
     "fastapi",
     "access-control",
+    "mcp",
+    "model-context-protocol",
     "python",
 ]
 classifiers = [
@@ -52,6 +54,9 @@ dev = [
     "mypy>=1.10.0",
     "build>=1.2.0",
 ]
+
+[project.scripts]
+robovai-rbac-mcp = "robovai_rbac.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/m0shaban/robovai-rbac"

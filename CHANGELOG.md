@@ -5,6 +5,12 @@ All notable changes to `robovai-rbac` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+- Zero-dependency MCP (`stdio` JSON-RPC 2.0) server (`robovai_rbac.mcp_server`) and `robovai-rbac-mcp` CLI entry point exposing `check_permission`, `evaluate_access`, and `verify_jwt_token` (env-based secret lookup).
+- End-to-end subprocess stdio MCP server test suite (`tests/test_mcp_server.py`).
+
 ## [0.2.0] - 2026-12-18
 
 ### Security & Fixes

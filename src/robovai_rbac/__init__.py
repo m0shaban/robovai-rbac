@@ -14,7 +14,7 @@ from .exceptions import (
 from .models import AuditEvent, Principal
 from .rbac import RBACManager, permission_matches
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __author__ = "Mohamed Shaban"
 __all__ = [
     "AuditEvent",

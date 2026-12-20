@@ -111,6 +111,27 @@ Measured locally on Python 3.12.10, Windows 11, `PyJWT 2.15.1` (`python benchmar
 
 ---
 
+## MCP Server (Claude Desktop / Cursor / Antigravity)
+
+`robovai-rbac` ships a zero-dependency **Model Context Protocol (MCP)** stdio server exposing `check_permission`, `evaluate_access`, and `verify_jwt_token` (reads signing secret strictly from `ROBOVAI_RBAC_SECRET`):
+
+```json
+{
+  "mcpServers": {
+    "robovai-rbac": {
+      "command": "robovai-rbac-mcp",
+      "env": {
+        "ROBOVAI_RBAC_SECRET": "replace-with-your-32+-byte-secret"
+      }
+    }
+  }
+}
+```
+
+Or invoke directly: `python -m robovai_rbac.mcp_server`.
+
+---
+
 ## Development & Verification
 
 ```bash
@@ -129,4 +150,4 @@ mypy src
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE).
 
-- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Applied AI & Solutions Engineer ([nisronix.com](https://nisronix.com))
+- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Forward Deployed Engineer (FDE) / AI Solutions Engineer · [Nisronix](https://nisronix.com) (`m.shaban@nisronix.com` · `info@nisronix.com`)
