@@ -49,11 +49,11 @@ def permission_matches(granted: str, required: str) -> bool:
         prefix = g_parts[:-1]
         if len(r_parts) < len(prefix):
             return False
-        return all(gp == "*" or gp == rp for gp, rp in zip(prefix, r_parts))
+        return all(gp == "*" or gp == rp for gp, rp in zip(prefix, r_parts, strict=False))
 
     if len(g_parts) != len(r_parts):
         return False
-    return all(gp == "*" or gp == rp for gp, rp in zip(g_parts, r_parts))
+    return all(gp == "*" or gp == rp for gp, rp in zip(g_parts, r_parts, strict=False))
 
 
 class RBACManager:
