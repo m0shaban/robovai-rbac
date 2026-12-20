@@ -129,4 +129,4 @@ mypy src
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE).
 
-- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Applied AI & Solutions Engineer ([msalatmani.org](https://msalatmani.org))
+- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Applied AI & Solutions Engineer ([nisronix.com](https://nisronix.com))
