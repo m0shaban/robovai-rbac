@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
 [![Typed](https://img.shields.io/badge/typing-mypy%20strict-blue.svg?style=flat-square)](https://mypy-lang.org/)
+[![m0shaban/robovai-rbac MCP server](https://glama.ai/mcp/servers/m0shaban/robovai-rbac/badges/score.svg)](https://glama.ai/mcp/servers/m0shaban/robovai-rbac)
 
 **Multi-Tenant Role-Based Access Control (RBAC), Hierarchical Permissions & JWT Authorization for Python APIs.**
 
